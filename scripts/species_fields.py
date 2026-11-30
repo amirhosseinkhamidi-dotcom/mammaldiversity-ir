@@ -91,9 +91,12 @@ FIELDS: list[FieldSpec] = [
     FieldSpec("شناسه MDD", "mddId", "str", editable=True, width=11),
     FieldSpec("پیوند MDD", "mddUrl", "computed", editable=False, width=34),
     FieldSpec("ترتیب فیلوژنتیک", "phylosort", "int", editable=True, width=12),
+    FieldSpec("ردیف چک‌لیست", "checklistNo", "int", editable=True, width=10),
 
     FieldSpec("راسته (Order)", "order", "str", editable=True, width=16),
+    FieldSpec("نام فارسی راسته", "faOrder", "str", editable=True, width=16),
     FieldSpec("تیره (Family)", "family", "str", editable=True, width=18),
+    FieldSpec("نام فارسی تیره", "faFamily", "str", editable=True, width=18),
     FieldSpec("نام علمی", "scientificName", "str", editable=True, width=24, italic=True),
     FieldSpec("جنس (Genus)", "genus", "str", editable=True, width=16, italic=True),
     FieldSpec("زیرجنس (Subgenus)", "subgenus", "str", editable=True, width=16, italic=True),

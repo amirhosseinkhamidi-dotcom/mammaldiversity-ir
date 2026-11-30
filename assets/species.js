@@ -142,7 +142,8 @@
       .map((key) => {
         const val = sp.taxonomy && sp.taxonomy[key];
         if (!val) return "";
-        return `<tr><th>${TAXO_RANK_LABELS[key]}</th><td>${escapeHTML(val)}</td></tr>`;
+        const fa = key === "order" ? sp.faOrder : key === "family" ? sp.faFamily : "";
+        return `<tr><th>${TAXO_RANK_LABELS[key]}</th><td>${escapeHTML(val)}${fa ? ` — ${escapeHTML(fa)}` : ""}</td></tr>`;
       })
       .join("");
 
@@ -158,6 +159,7 @@
             <tr><th>مؤلف و سال</th><td>${escapeHTML(sp.authority || "—")}</td></tr>
             <tr><th>وضعیت IUCN</th><td>${IUCN_LABELS[sp.iucn] || sp.iucn || "—"}</td></tr>
             <tr><th>بومی ایران؟</th><td>${sp.endemic ? "بله" : "خیر"}</td></tr>
+            ${sp.checklistNo ? `<tr><th>ردیف در چک‌لیست</th><td>${faDigits(sp.checklistNo)}</td></tr>` : ""}
           </tbody>
         </table>
       </section>`;
@@ -288,6 +290,7 @@
   }
 
   function crossRefPanelHTML(sp) {
+    if (!sp.mddId) return ""; // گونه‌ی فقط-چک‌لیست: رکوردی در MDD نیست که متادیتایی نشان بدهیم
     const c = sp.crossReference || {};
     const rows = [];
     rows.push(`<tr><th>شناسه‌ی MDD</th><td class="mono-cell">${escapeHTML(sp.mddId || "—")}</td></tr>`);

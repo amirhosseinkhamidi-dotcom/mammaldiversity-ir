@@ -16,8 +16,10 @@ https://github.com/mammaldiversity/mammaldiversity.github.io/raw/refs/heads/mast
 
 آنچه از MDD اصلاً وجود ندارد (و این اسکریپت جعل نمی‌کند): پراکنش در
 سطح استان‌های ایران — MDD فقط سطح کشور را پوشش می‌دهد. نام فارسی هم
-فقط برای گونه‌هایی که در FA_NAMES (پایین همین فایل) با اطمینان ثبت
-شده پر می‌شود؛ برای بقیه خالی می‌ماند.
+در MDD نیست و این اسکریپت آن را پر نمی‌کند (faName خالی می‌ماند)؛ نام
+فارسی و فهرست نهایی گونه‌ها از «Field Guide Checklist» می‌آید —
+نگاه کنید به scripts/apply_checklist.py که از record_from_row() این
+فایل برای ساخت رکورد گونه‌های تازه استفاده می‌کند.
 
 ردیف‌هایی که کشور توزیع‌شان با «؟» علامت‌گذاری شده (یعنی حضور در ایران
 هنوز قطعی نیست) کنار گذاشته می‌شوند.
@@ -33,65 +35,6 @@ from pathlib import Path
 
 VALID_IUCN = {"CR", "EN", "VU", "NT", "LC", "DD", "NE", "EX", "EW"}
 NULLISH = {"", "NA", "N/A", "na"}
-
-# نام فارسی فقط برای گونه‌هایی که در منابع جانورشناسی فارسی (کتاب
-# «پستانداران ایران»، فهرست‌های IUCN/DoE ترجمه‌شده و مشابه) نام
-# جا‌افتاده و بدون ابهام دارند. عمداً ناقص است — نگاه کنید به یادداشت بالا.
-FA_NAMES = {
-    "Capra_aegagrus": "بز وحشی (پازن)",
-    "Gazella_subgutturosa": "آهوی ایرانی",
-    "Gazella_bennettii": "آهوی چینکارا",
-    "Ovis_vignei": "قوچ و میش اوریال",
-    "Ovis_gmelinii": "قوچ و میش موفلون",
-    "Cervus_elaphus": "گوزن مرال",
-    "Dama_mesopotamica": "گوزن زرد ایرانی",
-    "Sus_scrofa": "گراز",
-    "Physeter_macrocephalus": "نهنگ عنبر",
-    "Balaenoptera_musculus": "نهنگ آبی",
-    "Megaptera_novaeangliae": "نهنگ گوژپشت",
-    "Delphinus_delphis": "دلفین معمولی",
-    "Orcinus_orca": "نهنگ قاتل",
-    "Grampus_griseus": "دلفین ریسو",
-    "Canis_aureus": "شغال طلایی",
-    "Canis_lupus": "گرگ خاکستری",
-    "Vulpes_vulpes": "روباه معمولی",
-    "Vulpes_cana": "روباه بلوچی",
-    "Vulpes_corsac": "روباه کورساک",
-    "Vulpes_rueppellii": "روباه شنی",
-    "Acinonyx_jubatus": "یوزپلنگ آسیایی",
-    "Panthera_pardus": "پلنگ ایرانی",
-    "Caracal_caracal": "سیاه‌گوش",
-    "Felis_chaus": "گربه جنگلی",
-    "Felis_lybica": "گربه وحشی",
-    "Felis_margarita": "گربه شنی",
-    "Lynx_lynx": "وشق (لینکس اوراسیایی)",
-    "Otocolobus_manul": "گربه پالاس",
-    "Hyaena_hyaena": "کفتار راه‌راه",
-    "Lutra_lutra": "سمور آبی",
-    "Martes_foina": "سمور سنگی",
-    "Martes_martes": "سمور جنگلی",
-    "Meles_canescens": "گورکن",
-    "Mellivora_capensis": "گورکن عسل‌خوار",
-    "Mustela_nivalis": "راسو",
-    "Vormela_peregusna": "راسوی مرقش",
-    "Pusa_caspica": "فک خزری",
-    "Ursus_arctos": "خرس قهوه‌ای",
-    "Ursus_thibetanus": "خرس سیاه آسیایی",
-    "Rhinolophus_ferrumequinum": "خفاش نعل‌اسبی بزرگ",
-    "Rousettus_aegyptiacus": "خفاش میوه‌خوار مصری",
-    "Erinaceus_concolor": "جوجه‌تیغی معمولی",
-    "Hemiechinus_auritus": "جوجه‌تیغی گوش‌دراز",
-    "Paraechinus_hypomelas": "جوجه‌تیغی بلوچستان",
-    "Lepus_europaeus": "خرگوش اروپایی",
-    "Ochotona_rufescens": "پیکای افغانی",
-    "Equus_hemionus": "گور ایرانی (خرگور)",
-    "Hystrix_indica": "تشی هندی",
-    "Rhombomys_opimus": "جرد بزرگ",
-    "Sciurus_anomalus": "سنجاب قفقازی",
-    "Mus_musculus": "موش خانگی",
-    "Rattus_rattus": "موش سیاه",
-    "Rattus_norvegicus": "موش قهوه‌ای",
-}
 
 
 def die(msg: str) -> None:
@@ -141,6 +84,96 @@ def load_rows(csv_path: Path) -> list:
         die(f"خواندن CSV شکست خورد: {e}")
 
 
+def record_from_row(row: dict, rec_id: str) -> dict:
+    """یک ردیف CSV رسمی MDD را به رکورد کامل سایت تبدیل می‌کند (همه‌ی فیلدها، بدون نام فارسی)."""
+    sci_key = clean(row["sciName"])  # e.g. "Acinonyx_jubatus"
+    sci_name = sci_key.replace("_", " ") if sci_key else None
+    countries = split_pipe(row.get("countryDistribution"))
+    mdd_id = clean(row.get("id"))
+
+    cmw_sci = clean(row.get("CMW_sciName"))
+    msw3_sci = clean(row.get("MSW3_sciName"))
+
+    return {
+        "id": rec_id,
+        "mddId": mdd_id,
+        "mddUrl": f"https://www.mammaldiversity.org/taxon/{mdd_id}" if mdd_id else None,
+        "phylosort": int(row["phylosort"]) if clean(row.get("phylosort")) else None,
+
+        "order": clean(row.get("order")),
+        "family": clean(row.get("family")),
+        "scientificName": sci_name,
+        "genus": clean(row.get("genus")),
+        "subgenus": clean(row.get("subgenus")),
+        "specificEpithet": clean(row.get("specificEpithet")),
+        "authority": build_authority(row),
+
+        "faName": "",
+        "enName": clean(row.get("mainCommonName")) or "",
+        "otherCommonNames": split_pipe(row.get("otherCommonNames")),
+
+        "endemic": countries == ["Iran"],
+        "status": "منقرض" if clean(row.get("extinct")) == "1" else "زنده",
+        "iucn": build_iucn(row.get("iucnStatus")),
+        "extinct": clean(row.get("extinct")) == "1",
+        "domestic": clean(row.get("domestic")) == "1",
+        "flagged": clean(row.get("flagged")) == "1",
+
+        "taxonomy": {
+            "subclass": clean(row.get("subclass")),
+            "infraclass": clean(row.get("infraclass")),
+            "magnorder": clean(row.get("magnorder")),
+            "superorder": clean(row.get("superorder")),
+            "order": clean(row.get("order")),
+            "suborder": clean(row.get("suborder")),
+            "infraorder": clean(row.get("infraorder")),
+            "parvorder": clean(row.get("parvorder")),
+            "superfamily": clean(row.get("superfamily")),
+            "family": clean(row.get("family")),
+            "subfamily": clean(row.get("subfamily")),
+            "tribe": clean(row.get("tribe")),
+            "subtribe": clean(row.get("subtribe")),
+        },
+
+        "nomenclature": {
+            "originalNameCombination": clean(row.get("originalNameCombination")),
+            "authorityCitation": clean(row.get("authoritySpeciesCitation")),
+            "authorityLink": clean(row.get("authoritySpeciesLink")),
+            "nominalNames": split_pipe(row.get("nominalNames")),
+            "subspecies": clean(row.get("subspecies")),
+            "taxonomyNotes": clean(row.get("taxonomyNotes")),
+            "taxonomyNotesCitation": clean(row.get("taxonomyNotesCitation")),
+        },
+
+        "typeSpecimen": {
+            "voucher": clean(row.get("typeVoucher")),
+            "kind": clean(row.get("typeKind")),
+            "uris": [u.strip() for u in (clean(row.get("typeVoucherURIs")) or "").split("|") if u.strip()],
+            "locality": clean(row.get("typeLocality")),
+            "latitude": clean(row.get("typeLocalityLatitude")),
+            "longitude": clean(row.get("typeLocalityLongitude")),
+        },
+
+        "distribution": {
+            "countries": countries,
+            "continents": split_pipe(row.get("continentDistribution")),
+            "biogeographicRealm": split_pipe(row.get("biogeographicRealm")),
+            "subregion": clean(row.get("subregionDistribution")),
+            "notes": clean(row.get("distributionNotes")),
+            "notesCitation": clean(row.get("distributionNotesCitation")),
+        },
+        "worldDistribution": countries,  # سازگاری با نسخه‌ی قبلی UI
+
+        "crossReference": {
+            "cmwSciName": cmw_sci.replace("_", " ") if cmw_sci else None,
+            "diffSinceCMW": clean(row.get("diffSinceCMW")) == "1",
+            "msw3MatchType": clean(row.get("MSW3_matchtype")),
+            "msw3SciName": msw3_sci.replace("_", " ") if msw3_sci else None,
+            "diffSinceMSW3": clean(row.get("diffSinceMSW3")) == "1",
+        },
+    }
+
+
 def build_species_json(rows: list) -> dict:
     confirmed = []
     uncertain_count = 0
@@ -155,94 +188,7 @@ def build_species_json(rows: list) -> dict:
 
     confirmed.sort(key=lambda r: (r["order"], r["family"], r["sciName"]))
 
-    species_list = []
-    for i, row in enumerate(confirmed, start=1):
-        sci_key = clean(row["sciName"])  # e.g. "Acinonyx_jubatus"
-        sci_name = sci_key.replace("_", " ") if sci_key else None
-        countries = split_pipe(row.get("countryDistribution"))
-        mdd_id = clean(row.get("id"))
-
-        cmw_sci = clean(row.get("CMW_sciName"))
-        msw3_sci = clean(row.get("MSW3_sciName"))
-
-        species_list.append({
-            "id": f"IR{i:04d}",
-            "mddId": mdd_id,
-            "mddUrl": f"https://www.mammaldiversity.org/taxon/{mdd_id}" if mdd_id else None,
-            "phylosort": int(row["phylosort"]) if clean(row.get("phylosort")) else None,
-
-            "order": clean(row.get("order")),
-            "family": clean(row.get("family")),
-            "scientificName": sci_name,
-            "genus": clean(row.get("genus")),
-            "subgenus": clean(row.get("subgenus")),
-            "specificEpithet": clean(row.get("specificEpithet")),
-            "authority": build_authority(row),
-
-            "faName": FA_NAMES.get(sci_key, ""),
-            "enName": clean(row.get("mainCommonName")) or "",
-            "otherCommonNames": split_pipe(row.get("otherCommonNames")),
-
-            "endemic": countries == ["Iran"],
-            "status": "منقرض" if clean(row.get("extinct")) == "1" else "زنده",
-            "iucn": build_iucn(row.get("iucnStatus")),
-            "extinct": clean(row.get("extinct")) == "1",
-            "domestic": clean(row.get("domestic")) == "1",
-            "flagged": clean(row.get("flagged")) == "1",
-
-            "taxonomy": {
-                "subclass": clean(row.get("subclass")),
-                "infraclass": clean(row.get("infraclass")),
-                "magnorder": clean(row.get("magnorder")),
-                "superorder": clean(row.get("superorder")),
-                "order": clean(row.get("order")),
-                "suborder": clean(row.get("suborder")),
-                "infraorder": clean(row.get("infraorder")),
-                "parvorder": clean(row.get("parvorder")),
-                "superfamily": clean(row.get("superfamily")),
-                "family": clean(row.get("family")),
-                "subfamily": clean(row.get("subfamily")),
-                "tribe": clean(row.get("tribe")),
-                "subtribe": clean(row.get("subtribe")),
-            },
-
-            "nomenclature": {
-                "originalNameCombination": clean(row.get("originalNameCombination")),
-                "authorityCitation": clean(row.get("authoritySpeciesCitation")),
-                "authorityLink": clean(row.get("authoritySpeciesLink")),
-                "nominalNames": split_pipe(row.get("nominalNames")),
-                "subspecies": clean(row.get("subspecies")),
-                "taxonomyNotes": clean(row.get("taxonomyNotes")),
-                "taxonomyNotesCitation": clean(row.get("taxonomyNotesCitation")),
-            },
-
-            "typeSpecimen": {
-                "voucher": clean(row.get("typeVoucher")),
-                "kind": clean(row.get("typeKind")),
-                "uris": [u.strip() for u in (clean(row.get("typeVoucherURIs")) or "").split("|") if u.strip()],
-                "locality": clean(row.get("typeLocality")),
-                "latitude": clean(row.get("typeLocalityLatitude")),
-                "longitude": clean(row.get("typeLocalityLongitude")),
-            },
-
-            "distribution": {
-                "countries": countries,
-                "continents": split_pipe(row.get("continentDistribution")),
-                "biogeographicRealm": split_pipe(row.get("biogeographicRealm")),
-                "subregion": clean(row.get("subregionDistribution")),
-                "notes": clean(row.get("distributionNotes")),
-                "notesCitation": clean(row.get("distributionNotesCitation")),
-            },
-            "worldDistribution": countries,  # سازگاری با نسخه‌ی قبلی UI
-
-            "crossReference": {
-                "cmwSciName": cmw_sci.replace("_", " ") if cmw_sci else None,
-                "diffSinceCMW": clean(row.get("diffSinceCMW")) == "1",
-                "msw3MatchType": clean(row.get("MSW3_matchtype")),
-                "msw3SciName": msw3_sci.replace("_", " ") if msw3_sci else None,
-                "diffSinceMSW3": clean(row.get("diffSinceMSW3")) == "1",
-            },
-        })
+    species_list = [record_from_row(row, f"IR{i:04d}") for i, row in enumerate(confirmed, start=1)]
 
     named = sum(1 for sp in species_list if sp["faName"])
 
@@ -268,6 +214,7 @@ def build_species_json(rows: list) -> dict:
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")  # کنسول ویندوز (cp1252) متن فارسی را نمی‌نویسد
     if len(sys.argv) < 2:
         die("استفاده: python3 mdd_iran_to_json.py مسیر_CSV.csv [مسیر_خروجی.json]")
 

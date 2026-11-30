@@ -357,8 +357,8 @@ a{ color: var(--teal-deep); text-decoration-thickness: 1px; }
 }
 .order-bar-row:hover{ background: var(--bg-tint); }
 .order-bar-label{
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-family: var(--font-fa);
+  font-size: 0.92rem;
   color: var(--ink-soft);
   white-space: nowrap;
   overflow: hidden;

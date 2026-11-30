@@ -159,6 +159,7 @@ def load_distribution(ws, valid_ids):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")  # کنسول ویندوز (cp1252) متن فارسی را نمی‌نویسد
     if len(sys.argv) < 2:
         die("استفاده: python3 xlsx_to_json.py مسیر_اکسل.xlsx [مسیر_species.json]")
 

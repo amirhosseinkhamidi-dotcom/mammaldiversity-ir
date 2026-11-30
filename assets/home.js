@@ -60,8 +60,10 @@
 
   function renderOrderBreakdown(species) {
     const counts = {};
+    const faByOrder = {};
     species.forEach((sp) => {
       counts[sp.order] = (counts[sp.order] || 0) + 1;
+      if (sp.faOrder) faByOrder[sp.order] = sp.faOrder;
     });
     const orders = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
     const max = counts[orders[0]] || 1;
@@ -72,8 +74,8 @@
         const pct = Math.round((count / max) * 100);
         return `
           <li>
-            <a class="order-bar-row" href="list.html?order=${encodeURIComponent(name)}">
-              <span class="order-bar-label">${name}</span>
+            <a class="order-bar-row" href="list.html?order=${encodeURIComponent(name)}" title="${name}">
+              <span class="order-bar-label">${faByOrder[name] || name}</span>
               <span class="order-bar-track"><span class="order-bar-fill" style="width:${pct}%"></span></span>
               <span class="order-bar-count">${faDigits(count)}</span>
             </a>

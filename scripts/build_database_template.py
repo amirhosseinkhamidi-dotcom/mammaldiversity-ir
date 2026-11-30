@@ -34,6 +34,9 @@ from species_fields import FIELDS, field_to_cell
 
 ROOT = Path(__file__).resolve().parent.parent
 FONT_NAME = "Tahoma"  # بهترین پشتیبانی از حروف فارسی در ویندوز/اکسل
+# حرف ستون «نام علمی» در شیت «گونه‌ها» — فرمول شیت پراکنش از همین استفاده می‌کند،
+# پس اضافه/جابه‌جا شدن فیلدها در FIELDS چیزی را خراب نمی‌کند.
+SCI_COL = get_column_letter(1 + next(i for i, f in enumerate(FIELDS) if f.path == "scientificName"))
 
 PROVINCES = [
     "آذربایجان شرقی", "آذربایجان غربی", "اردبیل", "اصفهان", "البرز", "ایلام",
@@ -226,7 +229,7 @@ def build_distribution_sheet(wb, species, n_species, n_provinces):
 
     for i in range(2, LAST_ROW + 1):
         formula = (
-            f"=IFERROR(INDEX('گونه‌ها'!$G$2:$G${n_species + 1},"
+            f"=IFERROR(INDEX('گونه‌ها'!${SCI_COL}$2:${SCI_COL}${n_species + 1},"
             f"MATCH(A{i},'گونه‌ها'!$A$2:$A${n_species + 1},0)),\"\")"
         )
         c = ws.cell(row=i, column=2, value=formula)
@@ -262,8 +265,7 @@ def main():
     )
     species = json.loads((ROOT / "data" / "species.json").read_text(encoding="utf-8"))["species"]
 
-    # ستون هفتم شیت «گونه‌ها» باید نام علمی باشد تا فرمول شیت پراکنش درست کار کند
-    assert FIELDS[6].path == "scientificName", "ترتیب FIELDS عوض شده؛ فرمول ستون B را در build_distribution_sheet هم به‌روزرسانی کنید"
+    sys.stdout.reconfigure(encoding="utf-8")  # کنسول ویندوز (cp1252) متن فارسی را نمی‌نویسد
 
     wb = Workbook()
     build_instructions_sheet(wb, len(species))

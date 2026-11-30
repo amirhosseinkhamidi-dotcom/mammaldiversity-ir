@@ -93,8 +93,10 @@
 
   function buildOrderStrip() {
     const counts = {};
+    const faByOrder = {};
     state.data.species.forEach((sp) => {
       counts[sp.order] = (counts[sp.order] || 0) + 1;
+      if (sp.faOrder) faByOrder[sp.order] = sp.faOrder;
     });
     const orders = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
 
@@ -102,8 +104,9 @@
     orders.forEach((name) => {
       const btn = document.createElement("button");
       btn.className = "chip";
-      btn.dataset.order = name;
-      btn.innerHTML = `${name}<span class="tab-count">${faDigits(counts[name])}</span>`;
+      btn.dataset.order = name; // کلید فیلتر همان نام لاتین راسته است
+      btn.title = name;
+      btn.innerHTML = `${faByOrder[name] || name}<span class="tab-count">${faDigits(counts[name])}</span>`;
       els.orderChips.appendChild(btn);
     });
   }
@@ -131,7 +134,7 @@
     }
 
     if (!state.query) return true;
-    const haystack = [sp.faName, sp.enName, sp.scientificName, sp.family, sp.order]
+    const haystack = [sp.faName, sp.enName, sp.scientificName, sp.family, sp.order, sp.faFamily, sp.faOrder]
       .join(" ")
       .toLowerCase();
     return haystack.includes(state.query);
